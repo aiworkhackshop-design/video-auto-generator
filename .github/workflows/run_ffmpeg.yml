@@ -1,0 +1,35 @@
+name: Generate Video
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+
+      - name: Install FFmpeg
+        run: sudo apt update && sudo apt install -y ffmpeg
+
+      - name: Download videos
+        run: |
+          curl -L "https://samplelib.com/lib/preview/mp4/sample-5s.mp4" -o video1.mp4
+          curl -L "https://samplelib.com/lib/preview/mp4/sample-10s.mp4" -o video2.mp4
+
+      - name: Create list
+        run: |
+          echo "file 'video1.mp4'" > list.txt
+          echo "file 'video2.mp4'" >> list.txt
+
+      - name: Merge videos
+        run: |
+          ffmpeg -f concat -safe 0 -i list.txt -c copy output.mp4
+
+      - name: Upload result
+        uses: actions/upload-artifact@v4
+        with:
+          name: video
+          path: output.mp4
